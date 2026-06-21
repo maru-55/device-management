@@ -19,17 +19,11 @@ public class SecurityConfig {
     @Bean
     protected SecurityFilterChain securityFilterChain(HttpSecurity http) throws Exception {
         http
-                // H2-console用の設定（Spring Boot 3系の書き方）
                 .authorizeHttpRequests(auth -> auth
-                        .requestMatchers(PathRequest.toH2Console()).permitAll() // H2コンソールを許可
                         .requestMatchers("/login", "/webjars/**", "/css/**", "/js/**").permitAll() // ログイン画面や静的ファイルは全員許可
                         .requestMatchers("/user/**", "/admin/**").hasAuthority("ADMIN") // 管理者専用
                         .anyRequest().authenticated() //それ以外はログインが必要
                 )
-                // h2-console用CSRFを無効化設定
-                .csrf(csrf -> csrf.ignoringRequestMatchers(PathRequest.toH2Console()))
-                // h2-consoleを表示するためにFrameOptionsを無効化
-                .headers(headers -> headers.frameOptions(HeadersConfigurer.FrameOptionsConfig::sameOrigin))
 
                 // ログインの設定
                 .formLogin(login -> login

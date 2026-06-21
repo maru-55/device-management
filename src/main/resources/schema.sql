@@ -1,12 +1,16 @@
+DROP TABLE IF EXISTS devices;
+DROP TABLE IF EXISTS reservations;
+DROP TABLE IF EXISTS users;
+
 CREATE TABLE devices
 (
     id BIGINT NOT NULL PRIMARY KEY AUTO_INCREMENT,
-    name VARCHAR(256) NOT NULL,
-    model_number VARCHAR(256),
-    serial_number VARCHAR(256),
+    name VARCHAR(255) NOT NULL,
+    model_number VARCHAR(255),
+    serial_number VARCHAR(255),
     introduction_date DATE,
-    location VARCHAR(256),
-    status VARCHAR(256) NOT NULL
+    location VARCHAR(255),
+    status VARCHAR(255) NOT NULL
 );
 
 CREATE TABLE reservations
@@ -16,12 +20,12 @@ CREATE TABLE reservations
     user_id  BIGINT NOT NULL,
     start_date DATE,
     end_date DATE,
-    status VARCHAR(256) NOT NULL
+    status VARCHAR(255) NOT NULL
 );
 
 CREATE TABLE users (
     id BIGINT NOT NULL PRIMARY KEY AUTO_INCREMENT,
     username VARCHAR(50) NOT NULL UNIQUE,
-    password VARCHAR(500) NOT NULL,
+    password VARCHAR(255) NOT NULL,
     authority enum('ADMIN', 'USER') NOT NULL
 );
