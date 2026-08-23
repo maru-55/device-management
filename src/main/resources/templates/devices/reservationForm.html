@@ -28,7 +28,7 @@
                         <span th:text="*{statusLabel}"></span>
                     </div>
                     <div th:object="${reservationForm}" >
-                        <form th:action="@{/devices/reserve/{id}(id=${device.id})}" method="post">
+                        <form th:action="@{/devices/{id}/reserve(id=${device.id})}" method="post">
                             <div class="row ms-5 mt-3">
                                 <div class="col">
                                     <label for="startDate" class="form-label">利用開始日</label>
@@ -78,9 +78,11 @@
     </style>
     <script th:inline="javascript">
         document.addEventListener('DOMContentLoaded', function() {
-            // ThymeleafからdeviceIdを取得してJS変数に格納
+            // ThymeleafからdeviceIdを取得
             const deviceId = [[${device.id}]];
 
+            // JavaのModelから渡されたloginUserIdを受け取る
+            const loginUserId =[[${loginUser}]];
             const calendarEl = document.getElementById('calendar');
             const calendar = new FullCalendar.Calendar(calendarEl, {
                 initialView: 'dayGridMonth',
@@ -100,6 +102,31 @@
 
                 // APIのURLにThymeleafから受け取ったIDを組み込む
                 events: '/devices/' + deviceId + '/reservations',
+
+               eventDidMount: function(info) {
+                    const eventUserId = info.event.extendedProps.userId;
+                    if (eventUserId && loginUserId && eventUserId == loginUserId) {
+                        if (info.event.title !== '利用終了') {
+                            info.el.style.backgroundColor = '#228B22';
+                            info.el.style.borderColor = '#228B22';
+                        }
+
+                        const titleEl = info.el.querySelector('.fc-event-title');
+                        if (titleEl) {
+                            const badgeHtml = '<span style="' +
+                            'background-color: white;' +
+                            'color: #ff9800; ' +
+                            'font-size: 9px; ' +
+                            'font-weight: bold; ' +
+                            'padding: 1px 4px; ' +
+                            'border-radius: 3px; ' +
+                            'margin-right: 4px; ' +
+                            '">マイ予約</span>';
+
+                        titleEl.innerHTML = badgeHtml + titleEl.innerText;
+                        }
+                    }
+                },
 
                 selectAllow: function (selectInfo) {
                   const today = new Date();

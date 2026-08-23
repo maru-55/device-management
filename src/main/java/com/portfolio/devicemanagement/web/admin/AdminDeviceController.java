@@ -9,6 +9,8 @@ import org.springframework.validation.BindingResult;
 import org.springframework.validation.annotation.Validated;
 import org.springframework.web.bind.annotation.*;
 import org.springframework.ui.Model;
+import org.springframework.web.servlet.mvc.support.RedirectAttributes;
+
 
 @Controller
 @RequiredArgsConstructor
@@ -39,6 +41,7 @@ public class AdminDeviceController {
                         .orElseThrow(DeviceNotFoundException::new);
         model.addAttribute("deviceForm", form);
         model.addAttribute("mode", "EDIT");
+        model.addAttribute("id", id);
         return "admin/devices/form";
     }
 
@@ -47,6 +50,7 @@ public class AdminDeviceController {
             @PathVariable("id") long id,
             @Validated @ModelAttribute DeviceForm form,
             BindingResult bindingResult,
+            RedirectAttributes redirectAttributes,
             Model model
     ) {
         if(bindingResult.hasErrors()){
@@ -54,13 +58,30 @@ public class AdminDeviceController {
             return "admin/devices/form";
         }
         var entity = form.toEntity(id);
-        deviceService.update(entity);
-        return "redirect:/devices/{id}";
+        try {
+            deviceService.update(entity);
+            redirectAttributes.addFlashAttribute("successMessage", "更新処理を完了しました");
+            return "redirect:/devices/detail/" + id;
+
+        } catch (IllegalStateException e) {
+            model.addAttribute("errorMessage", e.getMessage());
+            model.addAttribute("mode", "EDIT");
+            model.addAttribute("id", id);
+
+            return "admin/devices/form";
+        }
     }
 
     @DeleteMapping("{id}")
-    public String delete(@PathVariable("id") long id){
-        deviceService.delete(id);
+    public String delete(
+            @PathVariable("id") long id,
+            RedirectAttributes redirectAttributes){
+        try {
+            deviceService.delete(id);
+            redirectAttributes.addFlashAttribute("successMessage", "端末を削除しました");
+        } catch (IllegalStateException e) {
+            redirectAttributes.addFlashAttribute("errorMessage", e.getMessage());
+        }
         return "redirect:/devices";
     }
 }

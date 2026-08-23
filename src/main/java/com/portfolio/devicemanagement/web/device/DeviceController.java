@@ -2,7 +2,6 @@ package com.portfolio.devicemanagement.web.device;
 
 import com.portfolio.devicemanagement.domain.auth.CustomUserDetails;
 import com.portfolio.devicemanagement.domain.device.DeviceNotFoundException;
-import com.portfolio.devicemanagement.domain.device.DeviceSearchEntity;
 import com.portfolio.devicemanagement.domain.device.DeviceService;
 import com.portfolio.devicemanagement.domain.reservation.ReservationService;
 import com.portfolio.devicemanagement.web.reservation.ReservationDTO;
@@ -15,7 +14,6 @@ import org.springframework.validation.BindingResult;
 import org.springframework.validation.annotation.Validated;
 import org.springframework.web.bind.annotation.*;
 import org.springframework.web.servlet.mvc.support.RedirectAttributes;
-
 import java.time.LocalDate;
 import java.util.*;
 
@@ -44,7 +42,7 @@ public class DeviceController {
     }
 
     // 端末詳細を表示
-    @GetMapping("/{id}")
+    @GetMapping("/detail/{id}")
     public String showDetail(@PathVariable("id") long deviceId, Model model) {
         var deviceDTO = deviceService.findById(deviceId)
                 .map(DeviceDTO::toDTO)
@@ -55,11 +53,11 @@ public class DeviceController {
         return "devices/detail";
     }
 
-    // カレンダー画面（HTML）を表示する用
+    // 予約カレンダー画面を表示する用
     @GetMapping("/{id}/reserveForm")
     public String showReservationForm(
             @PathVariable Long id,
-//            @ModelAttribute ReservationForm form,
+            @AuthenticationPrincipal CustomUserDetails loginUser,
             Model model) {
 
         var deviceDTO = deviceService.findById(id)
@@ -67,6 +65,9 @@ public class DeviceController {
                 .orElseThrow(DeviceNotFoundException::new);
 
         model.addAttribute("device", deviceDTO);
+        if (loginUser != null) {
+            model.addAttribute("loginUser", loginUser.getUserId());
+        }
         if (!model.containsAttribute("reservationForm")) {
             model.addAttribute("reservationForm", new ReservationForm(null,null, null, null));
         }
@@ -77,7 +78,9 @@ public class DeviceController {
     // カレンダーに塗るデータを返す用
     @GetMapping("/{id}/reservations") // パスを分ける
     @ResponseBody
-    public List<Map<String, Object>> getEvents(@PathVariable Long id) {
+    public List<Map<String, Object>> getEvents(
+            @PathVariable Long id,
+            @AuthenticationPrincipal CustomUserDetails loginUser) {
         LocalDate start = LocalDate.now().minusMonths(3);
         LocalDate end = LocalDate.now().plusMonths(3);
 
@@ -86,7 +89,9 @@ public class DeviceController {
                 .map(ReservationDTO::toDTO)
                 .toList();
 
-        return reservationList.stream().map(r -> {
+        return reservationList.stream().flatMap(r -> {
+            List<Map<String, Object>> events = new ArrayList<>();
+
             Map<String, Object> event = new HashMap<>();
             LocalDate today = LocalDate.now();
 
@@ -118,13 +123,26 @@ public class DeviceController {
             event.put("end", r.endDate().plusDays(1));
             event.put("color", color);
             event.put("display", "block");
-            return event;
+            event.put("userId", r.userId());
+            events.add(event);
+
+            if (loginUser != null && Objects.equals(loginUser.getUserId(), r.userId())) {
+                if (!r.endDate().isBefore(today)) {
+                    Map<String, Object> bgEvent = new HashMap<>();
+                    bgEvent.put("start", r.startDate());
+                    bgEvent.put("end", r.endDate().plusDays(1));
+                    bgEvent.put("display", "background");
+                    bgEvent.put("backgroundColor", "#B3FFBB");
+                    events.add(bgEvent);
+                }
+            }
+            return events.stream();
         }).toList();
 
     }
 
     // 予約機能
-    @PostMapping("/reserve/{id}")
+    @PostMapping("/{id}/reserve")
     public String createReservation(
             @PathVariable("id") long deviceId,
             @AuthenticationPrincipal CustomUserDetails user,
@@ -148,10 +166,5 @@ public class DeviceController {
         }
         redirectAttributes.addFlashAttribute("successMessage", "貸出処理が完了しました");
         return "redirect:/devices/" + deviceId + "/reserveForm";
-    }
-
-    // 予約のキャンセル機能
-    public void cancelReservation(Long deviceId, RedirectAttributes redirectAttributes) {
-
     }
 }

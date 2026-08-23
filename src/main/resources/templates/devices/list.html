@@ -9,6 +9,14 @@
 </head>
 <body>
 <section layout:fragment="content">
+    <div th:if="${successMessage}" class="alert alert-success alert-dismissible fade show" role="alert">
+        <span th:text="${successMessage}"></span>
+        <button type="button" class="btn-close" data-bs-dismiss="alert" aria-label="Close"></button>
+    </div>
+    <div th:if="${errorMessage}" class="alert alert-danger alert-dismissible fade show" role="alert">
+        <span th:text="${errorMessage}"></span>
+        <button type="button" class="btn-close" data-bs-dismiss="alert" aria-label="Close"></button>
+    </div>
     <div>
         <a th:href="@{/admin/devices/registerForm}" class="btn btn-primary">端末登録</a>
     </div>
@@ -41,7 +49,6 @@
             </form>
         </div>
     </div>
-    <div th:if="${message}" class="alert alert-info mt-3" th:text="${message}"></div>
     <div>
         <table class="table mt-3">
             <thead>
@@ -54,8 +61,8 @@
             </thead>
             <tbody>
             <tr th:each="device : ${deviceList}" th:object="${device}">
-                <td><a th:href="@{/devices/{id}(id=*{id})}" th:text="*{id}"></a></td>
-                <td><a th:href="@{/devices/{id}(id=*{id})}" th:text="*{name}"></a></td>
+                <td><a th:href="@{/devices/detail/{id}(id=*{id})}" th:text="*{id}"></a></td>
+                <td><a th:href="@{/devices/detail/{id}(id=*{id})}" th:text="*{name}"></a></td>
                 <td th:text="*{statusLabel}"></td>
                 <td>
                     <div>

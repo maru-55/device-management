@@ -1,7 +1,6 @@
 package com.portfolio.devicemanagement.domain.device;
 
 import org.apache.ibatis.annotations.*;
-
 import java.util.List;
 import java.util.Optional;
 
@@ -25,8 +24,9 @@ public interface DeviceRepository {
           AND r.status = 'RESERVED'
           AND CURRENT_DATE() BETWEEN r.start_date AND r.end_date
           <where>
+            d.is_delete = false
             <if test='condition.name != null and !condition.name.isBlank()'>
-              d.name LIKE CONCAT('%', #{condition.name}, '%')
+              AND d.name LIKE CONCAT('%', #{condition.name}, '%')
             </if>
             <if test='condition.status != null and !condition.status.isEmpty() or condition.searchUsing'>
               AND (
@@ -75,9 +75,8 @@ public interface DeviceRepository {
             """)
     void update(@Param("device") DeviceEntity entity);
 
-    @Delete("DELETE FROM devices WHERE id = #{deviceId}")
-    void delete(@Param("deviceId") long id);
-
-    @Update("UPDATE devices SET status = #{device.status} WHERE id = #{device.id}")
-    void updateStatus(@Param("device") DeviceEntity device);
+    @Update("UPDATE devices SET is_delete =  #{isDelete} WHERE id = #{deviceId}")
+    void delete(@Param("deviceId") long id,
+                @Param("isDelete") boolean isDelete
+    );
 }

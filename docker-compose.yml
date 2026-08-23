@@ -1,12 +1,12 @@
 services:
   db:
     image: mysql:8.0
-    container_name: bimidasi-db
+    container_name: device-management-db
     environment:
       MYSQL_ROOT_PASSWORD: root_password
-      MYSQL_DATABASE: bimidasi_db
-      MYSQL_USER: bimidasi_user
-      MYSQL_PASSWORD: bimidasi_password
+      MYSQL_DATABASE: device_management_db
+      MYSQL_USER: mysql_user
+      MYSQL_PASSWORD: mysql_password
     ports:
       - "3306:3306"
     volumes:

@@ -3,9 +3,7 @@ package com.portfolio.devicemanagement.web.device;
 import com.portfolio.devicemanagement.domain.device.DeviceEntity;
 import com.portfolio.devicemanagement.domain.device.DeviceSearchRow;
 import org.springframework.format.annotation.DateTimeFormat;
-
 import java.time.LocalDate;
-import java.util.List;
 
 public record DeviceDTO (
         long id,

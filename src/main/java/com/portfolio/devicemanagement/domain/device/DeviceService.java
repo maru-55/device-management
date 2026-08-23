@@ -6,10 +6,11 @@ import lombok.RequiredArgsConstructor;
 import org.springframework.security.access.prepost.PreAuthorize;
 import org.springframework.stereotype.Service;
 import org.springframework.transaction.annotation.Transactional;
-
 import java.time.LocalDate;
 import java.util.List;
 import java.util.Optional;
+
+import static java.lang.Boolean.TRUE;
 
 @Service
 @RequiredArgsConstructor
@@ -38,12 +39,23 @@ public class DeviceService {
 
     @Transactional
     public void update(DeviceEntity entity) {
+        if (entity.status() == DeviceStatus.MAINTENANCE) {
+            checkReservation(entity.id());
+        }
         deviceRepository.update(entity);
     }
 
     @PreAuthorize("hasAuthority('ADMIN')")
     @Transactional
     public void delete(long id) {
-        deviceRepository.delete(id);
+        checkReservation(id);
+        deviceRepository.delete(id, TRUE);
+    }
+
+    private void checkReservation(long deviceId) {
+        int reservations = reservationRepository.existsReservationByDeviceId(deviceId);
+        if (reservations > 0) {
+            throw new IllegalStateException("予約があるため、この操作は実行できません。");
+        }
     }
 }
