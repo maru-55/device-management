@@ -1,7 +1,6 @@
 --password1234
-INSERT INTO users (username, password, authority) VALUES ('ami', '6cbc564704c412284776c751c822687be584ab3f1dd6a2db42a83a53caac9b4cdd519aa8ea0215368d37c70d8b9a69c9', 'ADMIN');
-INSERT INTO users (username, password, authority) VALUES ('ken', '00c21f72487eca57494132fff53e551c017a999830f74ad72e557979c9df4e7e2ada79882c783b413fd0180034e31bb2', 'USER');
-INSERT INTO users (username, password, authority) VALUES ('yuki', '046662014407edf2630e3c34d4249dfa9e74589a6fb8394724f0bf45eb5d00e60f9a566e52e5fdc272171b2d4861dfb8', 'ADMIN');
+INSERT INTO users (username, password, authority) VALUES ('admin', '6cbc564704c412284776c751c822687be584ab3f1dd6a2db42a83a53caac9b4cdd519aa8ea0215368d37c70d8b9a69c9', 'ADMIN');
+INSERT INTO users (username, password, authority) VALUES ('user', '00c21f72487eca57494132fff53e551c017a999830f74ad72e557979c9df4e7e2ada79882c783b413fd0180034e31bb2', 'USER');
 
 
 INSERT INTO devices (name, model_number, serial_number, introduction_date, location, status)
@@ -24,10 +23,10 @@ INSERT INTO reservations (device_id, user_id, start_date, end_date, status) VALU
 
 -- パターン3: 月をまたぐ予約
 -- これで月移動の表示確認ができます
-(1, 3, '2026-08-31', '2026-09-04', 'RESERVED'),
+(1, 2, '2026-08-31', '2026-09-04', 'RESERVED'),
 
 -- パターン4: 別の端末（device_id=2）の予約
-(2, 1, '2026-08-15', '2026-08-21', 'RESERVED'),
+(2, 1, '2026-09-07', '2026-09-09', 'RESERVED'),
 
 -- パターン5: 少し先の予約
 (1, 2, '2026-09-18', '2026-09-21', 'RESERVED');
